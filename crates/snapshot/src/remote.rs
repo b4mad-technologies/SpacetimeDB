@@ -249,7 +249,7 @@ impl<P: ObjectProvider> SnapshotFetcher<P> {
     fn read_object_error(&self, ty: ObjectType, cause: io::Error) -> SnapshotError {
         SnapshotError::ReadObject {
             ty,
-            source_repo: self.dir.0.clone(),
+            source_repo: self.dir.0.clone().into(),
             cause,
         }
     }
@@ -280,7 +280,7 @@ impl<P: ObjectProvider> SnapshotFetcher<P> {
             .map(|offset| {
                 let parent_dir = snapshot_repo.snapshot_dir_path(offset);
                 let (snapshot, _) = Snapshot::read_from_file(&parent_dir.snapshot_file(offset))?;
-                snapshot.into_writable(&parent_dir).map_err(SnapshotError::from)
+                snapshot.into_writable(&parent_dir)
             })
             .transpose()?;
 
@@ -332,7 +332,7 @@ impl<P: ObjectProvider> SnapshotFetcher<P> {
                     ty: ObjectType::Snapshot,
                     expected: *snapshot_hash.as_bytes(),
                     computed: *existing_hash.as_bytes(),
-                    source_repo: snapshot_file_path.0.clone(),
+                    source_repo: snapshot_file_path.0.clone().into(),
                 });
             }
         }
@@ -431,7 +431,7 @@ impl<P: ObjectProvider> SnapshotFetcher<P> {
                     ty: key.into(),
                     expected: *key.as_bytes(),
                     computed: *computed_hash.as_bytes(),
-                    source_repo: self.dir.0.clone(),
+                    source_repo: self.dir.0.clone().into(),
                 });
             }
 
@@ -538,7 +538,7 @@ impl<P: ObjectProvider> SnapshotFetcher<P> {
         if self.dry_run {
             return Err(SnapshotError::ReadObject {
                 ty: key.into(),
-                source_repo: self.object_repo.root().to_owned(),
+                source_repo: self.object_repo.root().to_owned().into(),
                 cause: io::Error::new(io::ErrorKind::NotFound, format!("missing object {}", path.display())),
             });
         }
@@ -571,7 +571,7 @@ impl<P: ObjectProvider> SnapshotFetcher<P> {
             .take_deserialize_from(buf)
             .map_err(|cause| SnapshotError::Deserialize {
                 ty: expected_hash.into(),
-                source_repo: self.dir.0.clone(),
+                source_repo: self.dir.0.clone().into(),
                 cause,
             })?;
         let computed_hash = page.content_hash();
@@ -584,7 +584,7 @@ impl<P: ObjectProvider> SnapshotFetcher<P> {
                 }),
                 expected: *expected_hash.as_bytes(),
                 computed: *computed_hash.as_bytes(),
-                source_repo: self.dir.0.clone(),
+                source_repo: self.dir.0.clone().into(),
             });
         }
 
